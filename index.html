@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FFXIV CHARACTER SHEET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f4f5;
+    --surface: #ffffff;
+    --border: #d4d4d8;
+    --section-border: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #18181b;
+    --accent-fg: #ffffff;
+    --input-bg: #ffffff;
+    --stage-bg: #e4e4e7;
+    --stage-border: #a1a1aa;
+    --badge-bg: #f4f4f5;
+    --bar-bg: rgba(255, 255, 255, 0.96);
+    --btn-active: #f4f4f5;
+    --paper: #faf9f5;
+  }
+
+  [data-theme="dark"] {
+    --bg: #09090b;
+    --surface: #18181b;
+    --border: #27272a;
+    --section-border: #27272a;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #f4f4f5;
+    --accent-fg: #09090b;
+    --input-bg: #09090b;
+    --stage-bg: #27272a;
+    --stage-border: #52525b;
+    --badge-bg: #27272a;
+    --bar-bg: rgba(24, 24, 27, 0.96);
+    --btn-active: #27272a;
+    --paper: #faf9f5;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 84px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .header-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  header h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .header-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .header-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+
+  .header-btn:active {
+    background: var(--btn-active);
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--section-border);
+    padding-bottom: 6px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--input-bg);
+    color: var(--text);
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 68px;
+  }
+
+  /* 活動時間セレクト横並び */
+  .time-range-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .time-range-row span {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* 画像エディタ領域（シネスコ比率 2.35:1） */
+  .image-stage-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .image-stage {
+    width: 100%;
+    aspect-ratio: 2.35 / 1;
+    background: var(--stage-bg);
+    border: 1px dashed var(--stage-border);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .image-stage:active {
+    cursor: grabbing;
+  }
+
+  .image-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .upload-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--muted);
+    pointer-events: none;
+    padding: 0 12px;
+    text-align: center;
+  }
+
+  .image-toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn:active {
+    background: var(--btn-active);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .btn-primary:active {
+    opacity: 0.85;
+  }
+
+  /* プリセットボタン */
+  .preset-group {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .preset-btn {
+    padding: 7px 4px;
+    font-size: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--text);
+  }
+
+  .preset-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* 調整スライダー */
+  .tone-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .range-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .range-item span {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  /* ジョブリスト */
+  .job-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .job-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 84px 32px;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .job-badge {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--badge-bg);
+    color: var(--muted);
+  }
+
+  .job-badge.main {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .lv-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .lv-input-wrap span {
+    position: absolute;
+    left: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .lv-input-wrap input {
+    padding-left: 30px;
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .btn-icon {
+    width: 32px;
+    height: 36px;
+    padding: 0;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  .btn-icon:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .job-total-row {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* タグ選択 */
+  .tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-chip {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 12px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .tag-chip.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  /* 固定下部バー */
+  .fixed-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bar-bg);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+  }
+
+  .fixed-bar-inner {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .fixed-bar .btn {
+    flex: 1;
+    height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* プレビューモーダル */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-body {
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+  }
+
+  .preview-img-wrap {
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    background: var(--paper);
+  }
+
+  .preview-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .modal-actions {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .modal-actions .btn {
+    flex: 1;
+    height: 44px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 480px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .preset-group {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>FFXIV CHARACTER RECEIPT</h1>
+    <div class="header-controls">
+      <button type="button" class="header-btn" id="langToggleBtn">EN</button>
+      <button type="button" class="header-btn" id="themeToggleBtn">DARK</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 画像セクション -->
+  <section class="card">
+    <div class="section-title">IMAGE (2.35:1)</div>
+    <div class="image-stage-wrap">
+      <div class="image-stage" id="imageStage">
+        <canvas id="editorCanvas" width="940" height="400"></canvas>
+        <div class="upload-placeholder" id="uploadPlaceholder">画像を選択（ドラッグで移動 / ピンチ・ホイールで拡大縮小）</div>
+      </div>
+
+      <div class="image-toolbar">
+        <label class="btn btn-primary" style="flex:1;">
+          <span id="selectImageText">画像を選択</span>
+          <input type="file" id="imageInput" accept="image/*" hidden>
+        </label>
+        <button type="button" class="btn" id="resetTransformBtn">位置リセット</button>
+      </div>
+
+      <div class="preset-group" id="presetGroup">
+        <button type="button" class="preset-btn active" data-preset="dither">サーマル網点</button>
+      </div>
+
+      <div class="tone-controls">
+        <div class="range-item">
+          <span><span id="brightnessLabel">明るさ</span> <b id="brightnessVal">0</b></span>
+          <input type="range" id="brightnessRange" min="-80" max="80" value="0">
+        </div>
+        <div class="range-item">
+          <span><span id="contrastLabel">コントラスト</span> <b id="contrastVal">10</b></span>
+          <input type="range" id="contrastRange" min="-50" max="80" value="10">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 基本プロフィール -->
+  <section class="card">
+    <div class="section-title">PROFILE</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="charName" id="charNameLabel">キャラクター名</label>
+        <input type="text" id="charName" value="" placeholder="NAME">
+      </div>
+      <div class="form-group">
+        <label for="dcSelect">Data Center</label>
+        <select id="dcSelect"></select>
+      </div>
+      <div class="form-group">
+        <label for="worldSelect">World</label>
+        <select id="worldSelect"></select>
+      </div>
+      <div class="form-group">
+        <label for="raceSelect" id="raceLabel">種族</label>
+        <select id="raceSelect"></select>
+      </div>
+      <div class="form-group">
+        <label for="storySelect" id="storyLabel">ストーリー進行度</label>
+        <select id="storySelect"></select>
+      </div>
+      <div class="form-group">
+        <label for="vcStatus">VC</label>
+        <select id="vcStatus">
+          <option value="〇">〇</option>
+          <option value="△">△</option>
+          <option value="×">×</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label id="activeTimeLabel">ログイン / ログアウト</label>
+        <div class="time-range-row">
+          <select id="loginTimeSelect"></select>
+          <span>〜</span>
+          <select id="logoutTimeSelect"></select>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label for="snsId">X (Twitter) / SNS</label>
+        <input type="text" id="snsId" value="" placeholder="@username">
+      </div>
+    </div>
+  </section>
+
+  <!-- ジョブ明細 -->
+  <section class="card">
+    <div class="section-title">JOBS</div>
+    <div class="job-list" id="jobList"></div>
+    <div class="job-total-row" id="jobTotalRow">Total Lv.100</div>
+    <button type="button" class="btn" id="addJobBtn" style="width:100%; margin-top:10px;">+ サブジョブを追加</button>
+  </section>
+
+  <!-- プレイスタイル・コメント -->
+  <section class="card">
+    <div class="section-title">PLAYSTYLE & COMMENT</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label id="playstyleLabel">プレイスタイル</label>
+        <div class="tag-grid" id="tagGrid"></div>
+      </div>
+      <div class="form-group full">
+        <label for="comment" id="commentLabel">フリーコメント</label>
+        <textarea id="comment" placeholder="コメントを入力"></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 固定プレビューバー -->
+<div class="fixed-bar">
+  <div class="fixed-bar-inner">
+    <button type="button" class="btn btn-primary" id="openPreviewBtn">プレビュー</button>
+  </div>
+</div>
+
+<!-- プレビューモーダル -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal-body">
+    <div class="preview-img-wrap">
+      <img id="previewImage" alt="Receipt Preview">
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn" id="closePreviewBtn">閉じる</button>
+    <button type="button" class="btn btn-primary" id="downloadBtn">PNG保存</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const HEADER_TITLE = 'FFXIV CHARACTER RECEIPT';
+
+  const DC_WORLDS = {
+    'Elemental': ['Aegis', 'Atomos', 'Carbuncle', 'Garuda', 'Gungnir', 'Kujata', 'Tonberry', 'Typhon', 'SECRET'],
+    'Gaia': ['Alexander', 'Bahamut', 'Durandal', 'Fenrir', 'Ifrit', 'Ridill', 'Tiamat', 'Ultima', 'SECRET'],
+    'Mana': ['Anima', 'Asura', 'Chocobo', 'Hades', 'Ixion', 'Masamune', 'Pandaemonium', 'Titan', 'SECRET'],
+    'Meteor': ['Belias', 'Mandragora', 'Ramuh', 'Shinryu', 'Unicorn', 'Valefor', 'Yojimbo', 'Zeromus', 'SECRET'],
+    'Aether': ['Adamantoise', 'Cactuar', 'Faerie', 'Gilgamesh', 'Jenova', 'Midgardsormr', 'Sargatanas', 'Siren', 'SECRET'],
+    'Primal': ['Behemoth', 'Excalibur', 'Exodus', 'Famfrit', 'Hyperion', 'Lamia', 'Leviathan', 'Ultros', 'SECRET'],
+    'Crystal': ['Balmung', 'Brynhildr', 'Coeurl', 'Diabolos', 'Goblin', 'Malboro', 'Mateus', 'Zalera', 'SECRET'],
+    'Dynamis': ['Cuchulainn', 'Golem', 'Halicarnassus', 'Kraken', 'Maduin', 'Marilith', 'Rafflesia', 'Seraph', 'SECRET'],
+    'Chaos': ['Cerberus', 'Louisoix', 'Moogle', 'Omega', 'Phantom', 'Ragnarok', 'Sagittarius', 'Spriggan', 'SECRET'],
+    'Light': ['Alpha', 'Lich', 'Odin', 'Phoenix', 'Raiden', 'Shiva', 'Twintania', 'Zodiark', 'SECRET'],
+    'Materia': ['Bismarck', 'Ravana', 'Sephirot', 'Sophia', 'Zurvan', 'SECRET'],
+    'SECRET': ['SECRET']
+  };
+
+  // 種族マスタ
+  const RACES = [
+    { id: 'hyur', ja: 'ヒューラン', en: 'HYUR' },
+    { id: 'elezen', ja: 'エレゼン', en: 'ELEZEN' },
+    { id: 'lalafell', ja: 'ララフェル', en: 'LALAFELL' },
+    { id: 'miqote', ja: 'ミコッテ', en: "MIQO'TE" },
+    { id: 'roegadyn', ja: 'ルガディン', en: 'ROEGADYN' },
+    { id: 'aura', ja: 'アウラ', en: 'AU RA' },
+    { id: 'hrothgar', ja: 'ロスガル', en: 'HROTHGAR' },
+    { id: 'viera', ja: 'ヴィエラ', en: 'VIERA' }
+  ];
+
+  // ストーリー進行度（拡張タイトル選択式）
+  const MSQ_PROGRESS = [
+    { id: 'arr', ja: '新生エオルゼア', en: 'A REALM REBORN' },
+    { id: 'hw', ja: '蒼天のイシュガルド', en: 'HEAVENSWARD' },
+    { id: 'sb', ja: '紅蓮のリベレーター', en: 'STORMBLOOD' },
+    { id: 'shb', ja: '漆黒のヴィランズ', en: 'SHADOWBRINGERS' },
+    { id: 'ew', ja: '暁月のフィナーレ', en: 'ENDWALKER' },
+    { id: 'dt', ja: '黄金のレガシー', en: 'DAWNTRAIL' },
+  ];
+
+  // ジョブマスタ
+  const JOB_GROUPS = [
+    {
+      label: 'TANK',
+      jobs: [
+        { id: 'pld', ja: 'ナイト', en: 'PALADIN' },
+        { id: 'war', ja: '戦士', en: 'WARRIOR' },
+        { id: 'drk', ja: '暗黒騎士', en: 'DARK KNIGHT' },
+        { id: 'gnb', ja: 'ガンブレイカー', en: 'GUNBREAKER' }
+      ]
+    },
+    {
+      label: 'HEALER',
+      jobs: [
+        { id: 'whm', ja: '白魔道士', en: 'WHITE MAGE' },
+        { id: 'sch', ja: '学者', en: 'SCHOLAR' },
+        { id: 'ast', ja: '占星術師', en: 'ASTROLOGIAN' },
+        { id: 'sge', ja: '賢者', en: 'SAGE' }
+      ]
+    },
+    {
+      label: 'MELEE DPS',
+      jobs: [
+        { id: 'mnk', ja: 'モンク', en: 'MONK' },
+        { id: 'drg', ja: '竜騎士', en: 'DRAGOON' },
+        { id: 'nin', ja: '忍者', en: 'NINJA' },
+        { id: 'sam', ja: '侍', en: 'SAMURAI' },
+        { id: 'rpr', ja: 'リーパー', en: 'REAPER' },
+        { id: 'vpr', ja: 'ヴァイパー', en: 'VIPER' }
+      ]
+    },
+    {
+      label: 'PHYSICAL RANGED DPS',
+      jobs: [
+        { id: 'brd', ja: '吟遊詩人', en: 'BARD' },
+        { id: 'mch', ja: '機工士', en: 'MACHINIST' },
+        { id: 'dnc', ja: '踊り子', en: 'DANCER' }
+      ]
+    },
+    {
+      label: 'MAGICAL RANGED DPS',
+      jobs: [
+        { id: 'blm', ja: '黒魔道士', en: 'BLACK MAGE' },
+        { id: 'smn', ja: '召喚士', en: 'SUMMONER' },
+        { id: 'rdm', ja: '赤魔道士', en: 'RED MAGE' },
+        { id: 'pct', ja: 'ピクトマンサー', en: 'PICTOMANCER' }
+      ]
+    }
+  ];
+
+  const JOB_MAP = new Map();
+  JOB_GROUPS.forEach(g => g.jobs.forEach(j => JOB_MAP.set(j.id, j)));
+
+  // プレイスタイルマスタ
+  const PLAYSTYLE_TAGS = [
+    { id: 'msq', ja: 'メインストーリー', en: 'MAIN SCENARIO' },
+    { id: 'gpose', ja: 'SS撮影', en: 'GPOSE / SCREENSHOTS' },
+    { id: 'roulette', ja: 'ルレ消化', en: 'DUTY ROULETTE' },
+    { id: 'extreme', ja: '極・幻討滅戦', en: 'EXTREME / UNREAL' },
+    { id: 'savage', ja: '零式', en: 'SAVAGE RAIDS' },
+    { id: 'ultimate', ja: '絶', en: 'ULTIMATE RAIDS' },
+    { id: 'treasure', ja: '地図', en: 'TREASURE HUNT' },
+    { id: 'housing', ja: 'ハウジング', en: 'HOUSING' },
+    { id: 'doh', ja: 'クラフター', en: 'CRAFTER' },
+    { id: 'dol', ja: 'ギャザラー', en: 'GATHERER' },
+    { id: 'pvp', ja: 'PvP', en: 'PVP' },
+    { id: 'rp', ja: 'ロールプレイ', en: 'RP' },
+    { id: 'casual', ja: '雑談', en: 'CASUAL' },
+    { id: 'afk', ja: '放置', en: 'AFK' }
+  ];
+
+  // 状態管理
+  const state = {
+    lang: 'ja',
+    theme: 'light',
+    image: null,
+    scale: 1,
+    offsetX: 0,
+    offsetY: 0,
+    preset: 'dither',
+    brightness: 0,
+    contrast: 10,
+    jobs: [
+      { id: 'pld', level: '100' }
+    ],
+    selectedTags: new Set()
+  };
+
+  // UIテキスト辞書
+  const I18N = {
+    ja: {
+      uploadPlaceholder: '画像を選択（ドラッグで移動 / ピンチ・ホイールで拡大縮小）',
+      selectImage: '画像を選択',
+      resetTransform: '位置リセット',
+      presets: {
+        dither: 'サーマル網点',
+        contrast: 'ハイコントラスト',
+        grayscale: 'グレースケール',
+        sepia: '感熱紙セピア',
+        halftone: 'ハーフトーン'
+      },
+      brightness: '明るさ',
+      contrast: 'コントラスト',
+      charName: 'キャラクター名',
+      race: '種族',
+      story: 'ストーリー進行度',
+      activeTime: 'ログイン / ログアウト',
+      irregularTime: '不定期',
+      subJobPlaceholder: 'サブジョブを選択',
+      addSubJob: '+ サブジョブを追加',
+      playstyle: 'プレイスタイル',
+      comment: 'フリーコメント',
+      commentPlaceholder: 'コメントを入力',
+      preview: 'プレビュー',
+      close: '閉じる',
+      download: 'PNG保存'
+    },
+    en: {
+      uploadPlaceholder: 'Select Image (Drag to move / Pinch or Wheel to zoom)',
+      selectImage: 'Select Image',
+      resetTransform: 'Reset Position',
+      presets: {
+        dither: 'Thermal Dither',
+        contrast: 'High Contrast',
+        grayscale: 'Grayscale',
+        sepia: 'Thermal Sepia',
+        halftone: 'Halftone'
+      },
+      brightness: 'Brightness',
+      contrast: 'Contrast',
+      charName: 'Character Name',
+      race: 'Race',
+      story: 'MSQ Progress',
+      activeTime: 'Active Time (Login / Logout)',
+      irregularTime: 'Irregular',
+      subJobPlaceholder: 'Select Sub Job',
+      addSubJob: '+ Add Sub Job',
+      playstyle: 'Playstyle',
+      comment: 'Comment',
+      commentPlaceholder: 'Enter comment',
+      preview: 'Preview',
+      close: 'Close',
+      download: 'Save PNG'
+    }
+  };
+
+  // DOM要素
+  const langToggleBtn = document.getElementById('langToggleBtn');
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const imageStage = document.getElementById('imageStage');
+  const editorCanvas = document.getElementById('editorCanvas');
+  const editorCtx = editorCanvas.getContext('2d', { willReadFrequently: true });
+  const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+  const selectImageText = document.getElementById('selectImageText');
+  const imageInput = document.getElementById('imageInput');
+  const resetTransformBtn = document.getElementById('resetTransformBtn');
+  const presetGroup = document.getElementById('presetGroup');
+  const brightnessLabel = document.getElementById('brightnessLabel');
+  const contrastLabel = document.getElementById('contrastLabel');
+  const brightnessRange = document.getElementById('brightnessRange');
+  const contrastRange = document.getElementById('contrastRange');
+  const brightnessVal = document.getElementById('brightnessVal');
+  const contrastVal = document.getElementById('contrastVal');
+  const charNameLabel = document.getElementById('charNameLabel');
+  const dcSelect = document.getElementById('dcSelect');
+  const worldSelect = document.getElementById('worldSelect');
+  const raceLabel = document.getElementById('raceLabel');
+  const raceSelect = document.getElementById('raceSelect');
+  const storyLabel = document.getElementById('storyLabel');
+  const storySelect = document.getElementById('storySelect');
+  const activeTimeLabel = document.getElementById('activeTimeLabel');
+  const loginTimeSelect = document.getElementById('loginTimeSelect');
+  const logoutTimeSelect = document.getElementById('logoutTimeSelect');
+  const snsInput = document.getElementById('snsId');
+  const jobList = document.getElementById('jobList');
+  const jobTotalRow = document.getElementById('jobTotalRow');
+  const addJobBtn = document.getElementById('addJobBtn');
+  const playstyleLabel = document.getElementById('playstyleLabel');
+  const tagGrid = document.getElementById('tagGrid');
+  const commentLabel = document.getElementById('commentLabel');
+  const commentInput = document.getElementById('comment');
+  const openPreviewBtn = document.getElementById('openPreviewBtn');
+  const previewModal = document.getElementById('previewModal');
+  const previewImage = document.getElementById('previewImage');
+  const closePreviewBtn = document.getElementById('closePreviewBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  function normalizeSnsHandle(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed === '-') return trimmed;
+    const withoutAt = trimmed.replace(/^@+/, '');
+    return withoutAt ? `@${withoutAt}` : '';
+  }
+
+  snsInput.addEventListener('blur', () => {
+    const normalized = normalizeSnsHandle(snsInput.value);
+    if (normalized) snsInput.value = normalized;
+  });
+
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    themeToggleBtn.textContent = theme === 'dark' ? 'LIGHT' : 'DARK';
+  }
+
+  function initTheme() {
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        applyTheme(e.matches ? 'dark' : 'light');
+      });
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  function applyLanguage() {
+    const t = I18N[state.lang];
+    document.documentElement.lang = state.lang;
+    langToggleBtn.textContent = state.lang === 'ja' ? 'EN' : 'JA';
+
+    uploadPlaceholder.textContent = t.uploadPlaceholder;
+    selectImageText.textContent = t.selectImage;
+    resetTransformBtn.textContent = t.resetTransform;
+
+    presetGroup.querySelectorAll('.preset-btn').forEach(btn => {
+      const key = btn.dataset.preset;
+      if (t.presets[key]) btn.textContent = t.presets[key];
+    });
+
+    brightnessLabel.textContent = t.brightness;
+    contrastLabel.textContent = t.contrast;
+    charNameLabel.textContent = t.charName;
+    raceLabel.textContent = t.race;
+    storyLabel.textContent = t.story;
+    activeTimeLabel.textContent = t.activeTime;
+    addJobBtn.textContent = t.addSubJob;
+    playstyleLabel.textContent = t.playstyle;
+    commentLabel.textContent = t.comment;
+    commentInput.placeholder = t.commentPlaceholder;
+    openPreviewBtn.textContent = t.preview;
+    closePreviewBtn.textContent = t.close;
+    downloadBtn.textContent = t.download;
+
+    const currentRace = raceSelect.value || 'hyur';
+    initRaceSelect(currentRace);
+
+    const currentStory = storySelect.value || 'dt';
+    initStorySelect(currentStory);
+
+    const currentLogin = loginTimeSelect.value || '21:00';
+    const currentLogout = logoutTimeSelect.value || '24:00';
+    initTimeSelects(currentLogin, currentLogout);
+
+    renderJobs();
+    renderTags();
+  }
+
+  langToggleBtn.addEventListener('click', () => {
+    state.lang = state.lang === 'ja' ? 'en' : 'ja';
+    applyLanguage();
+  });
+
+  function initDcWorldSelects() {
+    Object.keys(DC_WORLDS).forEach(dc => {
+      const opt = document.createElement('option');
+      opt.value = dc;
+      opt.textContent = dc;
+      dcSelect.appendChild(opt);
+    });
+
+    dcSelect.value = 'Mana';
+    updateWorldOptions('Mana', 'Ixion');
+
+    dcSelect.addEventListener('change', () => {
+      updateWorldOptions(dcSelect.value);
+    });
+  }
+
+  function updateWorldOptions(dc, defaultWorld = '') {
+    worldSelect.innerHTML = '';
+
+    if (dc && DC_WORLDS[dc]) {
+      DC_WORLDS[dc].forEach(w => {
+        const opt = document.createElement('option');
+        opt.value = w;
+        opt.textContent = w;
+        worldSelect.appendChild(opt);
+      });
+      if (defaultWorld && DC_WORLDS[dc].includes(defaultWorld)) {
+        worldSelect.value = defaultWorld;
+      } else {
+        worldSelect.value = DC_WORLDS[dc][0];
+      }
+    }
+  }
+
+  function initRaceSelect(selectedId = 'hyur') {
+    raceSelect.innerHTML = '';
+    RACES.forEach(race => {
+      const opt = document.createElement('option');
+      opt.value = race.id;
+      opt.textContent = state.lang === 'ja' ? race.ja : race.en;
+      raceSelect.appendChild(opt);
+    });
+    raceSelect.value = selectedId;
+  }
+
+  function initStorySelect(selectedId = 'dt') {
+    storySelect.innerHTML = '';
+    MSQ_PROGRESS.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = state.lang === 'ja' ? item.ja : item.en;
+      storySelect.appendChild(opt);
+    });
+    storySelect.value = selectedId;
+  }
+
+  function initTimeSelects(defaultLogin = '21:00', defaultLogout = '24:00') {
+    const t = I18N[state.lang];
+    const times = [];
+    for (let h = 0; h <= 24; h++) {
+      const hh = String(h).padStart(2, '0');
+      times.push({ value: `${hh}:00`, label: `${hh}:00` });
+    }
+    times.push({ value: 'IRREGULAR', label: t.irregularTime });
+
+    [loginTimeSelect, logoutTimeSelect].forEach(sel => {
+      sel.innerHTML = '';
+      times.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.value;
+        opt.textContent = item.label;
+        sel.appendChild(opt);
+      });
+    });
+
+    loginTimeSelect.value = defaultLogin;
+    logoutTimeSelect.value = defaultLogout;
+  }
+
+  function getTotalJobLevel() {
+    return state.jobs.reduce((sum, job) => {
+      const raw = String(job.level || '').trim();
+      if (raw === '') return sum;
+      const num = parseInt(raw, 10);
+      if (Number.isNaN(num)) return sum;
+      return sum + Math.min(100, Math.max(1, num));
+    }, 0);
+  }
+
+  function updateJobTotalDisplay() {
+    const total = getTotalJobLevel();
+    jobTotalRow.textContent = `Total Lv.${total}`;
+  }
+
+  function createJobSelect(selectedJobId, isMain, otherSelectedJobIds) {
+    const t = I18N[state.lang];
+    const select = document.createElement('select');
+    if (!isMain) {
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = t.subJobPlaceholder;
+      select.appendChild(emptyOpt);
+    }
+
+    JOB_GROUPS.forEach(group => {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = group.label;
+      group.jobs.forEach(jobObj => {
+        const opt = document.createElement('option');
+        opt.value = jobObj.id;
+        opt.textContent = state.lang === 'ja' ? jobObj.ja : jobObj.en;
+        if (otherSelectedJobIds.has(jobObj.id)) {
+          opt.disabled = true;
+        }
+        optgroup.appendChild(opt);
+      });
+      select.appendChild(optgroup);
+    });
+
+    select.value = selectedJobId || '';
+    return select;
+  }
+
+  function createLevelInput(levelValue, onInput) {
+    const wrap = document.createElement('div');
+    wrap.className = 'lv-input-wrap';
+
+    const prefix = document.createElement('span');
+    prefix.textContent = 'Lv.';
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = '100';
+    input.inputMode = 'numeric';
+    input.placeholder = '100';
+    input.value = levelValue;
+
+    input.addEventListener('input', (e) => {
+      const raw = e.target.value;
+      if (raw === '') {
+        onInput('');
+        return;
+      }
+      let num = parseInt(raw, 10);
+      if (Number.isNaN(num)) {
+        e.target.value = '';
+        onInput('');
+        return;
+      }
+      if (num > 100) {
+        num = 100;
+        e.target.value = '100';
+      } else if (num < 1) {
+        num = 1;
+        e.target.value = '1';
+      }
+      onInput(String(num));
+    });
+
+    input.addEventListener('blur', (e) => {
+      const raw = e.target.value;
+      if (raw !== '') {
+        let num = parseInt(raw, 10);
+        if (num > 100) num = 100;
+        if (num < 1) num = 1;
+        e.target.value = String(num);
+        onInput(String(num));
+      }
+    });
+
+    wrap.appendChild(prefix);
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function renderJobs() {
+    jobList.innerHTML = '';
+    state.jobs.forEach((job, idx) => {
+      const isMain = idx === 0;
+      const otherSelected = new Set(
+        state.jobs
+          .filter((_, i) => i !== idx && state.jobs[i].id)
+          .map(j => j.id)
+      );
+
+      const row = document.createElement('div');
+      row.className = 'job-row';
+
+      const badge = document.createElement('div');
+      badge.className = `job-badge ${isMain ? 'main' : ''}`;
+      badge.textContent = isMain ? 'MAIN' : 'SUB';
+
+      const jobSelect = createJobSelect(job.id, isMain, otherSelected);
+      jobSelect.addEventListener('change', (e) => {
+        state.jobs[idx].id = e.target.value;
+        renderJobs();
+      });
+
+      const lvWrap = createLevelInput(job.level, (val) => {
+        state.jobs[idx].level = val;
+        updateJobTotalDisplay();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-icon';
+      delBtn.textContent = '×';
+      if (isMain) {
+        delBtn.disabled = true;
+      } else {
+        delBtn.addEventListener('click', () => {
+          state.jobs.splice(idx, 1);
+          renderJobs();
+        });
+      }
+
+      row.appendChild(badge);
+      row.appendChild(jobSelect);
+      row.appendChild(lvWrap);
+      row.appendChild(delBtn);
+      jobList.appendChild(row);
+    });
+
+    updateJobTotalDisplay();
+  }
+
+  addJobBtn.addEventListener('click', () => {
+    state.jobs.push({ id: '', level: '100' });
+    renderJobs();
+  });
+
+  function renderTags() {
+    tagGrid.innerHTML = '';
+    PLAYSTYLE_TAGS.forEach(tag => {
+      const chip = document.createElement('div');
+      chip.className = `tag-chip ${state.selectedTags.has(tag.id) ? 'active' : ''}`;
+      chip.dataset.id = tag.id;
+      chip.textContent = state.lang === 'ja' ? tag.ja : tag.en;
+      tagGrid.appendChild(chip);
+    });
+  }
+
+  tagGrid.addEventListener('click', (e) => {
+    const chip = e.target.closest('.tag-chip');
+    if (!chip) return;
+    const id = chip.dataset.id;
+    if (state.selectedTags.has(id)) {
+      state.selectedTags.delete(id);
+    } else {
+      state.selectedTags.add(id);
+    }
+    chip.classList.toggle('active');
+  });
+
+  imageInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        state.image = img;
+        uploadPlaceholder.style.display = 'none';
+        resetImageTransform();
+        renderEditorCanvas();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function resetImageTransform() {
+    if (!state.image) return;
+    const cw = editorCanvas.width;
+    const ch = editorCanvas.height;
+    const scaleX = cw / state.image.width;
+    const scaleY = ch / state.image.height;
+    state.scale = Math.max(scaleX, scaleY);
+    state.offsetX = (cw - state.image.width * state.scale) / 2;
+    state.offsetY = (ch - state.image.height * state.scale) / 2;
+  }
+
+  resetTransformBtn.addEventListener('click', () => {
+    resetImageTransform();
+    renderEditorCanvas();
+  });
+
+  const pointers = new Map();
+  let lastCenter = null;
+  let lastDist = null;
+
+  function getStageCoords(clientX, clientY) {
+    const rect = imageStage.getBoundingClientRect();
+    const scaleX = editorCanvas.width / rect.width;
+    const scaleY = editorCanvas.height / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  imageStage.addEventListener('pointerdown', (e) => {
+    if (!state.image) return;
+    imageStage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      lastCenter = { x: e.clientX, y: e.clientY };
+      lastDist = null;
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      lastCenter = {
+        x: (pts[0].x + pts[1].x) / 2,
+        y: (pts[0].y + pts[1].y) / 2
+      };
+      lastDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    }
+  });
+
+  imageStage.addEventListener('pointermove', (e) => {
+    if (!state.image || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    const rect = imageStage.getBoundingClientRect();
+    const ratioX = editorCanvas.width / rect.width;
+    const ratioY = editorCanvas.height / rect.height;
+
+    if (pointers.size === 1 && lastCenter) {
+      const dx = (e.clientX - lastCenter.x) * ratioX;
+      const dy = (e.clientY - lastCenter.y) * ratioY;
+      state.offsetX += dx;
+      state.offsetY += dy;
+      lastCenter = { x: e.clientX, y: e.clientY };
+      renderEditorCanvas();
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const center = {
+        x: (pts[0].x + pts[1].x) / 2,
+        y: (pts[0].y + pts[1].y) / 2
+      };
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+
+      if (lastCenter && lastDist && lastDist > 0) {
+        const dx = (center.x - lastCenter.x) * ratioX;
+        const dy = (center.y - lastCenter.y) * ratioY;
+        state.offsetX += dx;
+        state.offsetY += dy;
+
+        const zoomFactor = dist / lastDist;
+        const stageCenter = getStageCoords(center.x, center.y);
+        applyZoomAt(zoomFactor, stageCenter.x, stageCenter.y);
+      }
+
+      lastCenter = center;
+      lastDist = dist;
+      renderEditorCanvas();
+    }
+  });
+
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 1) {
+      const pt = Array.from(pointers.values())[0];
+      lastCenter = { x: pt.x, y: pt.y };
+      lastDist = null;
+    } else {
+      lastCenter = null;
+      lastDist = null;
+    }
+  }
+
+  imageStage.addEventListener('pointerup', endPointer);
+  imageStage.addEventListener('pointercancel', endPointer);
+
+  imageStage.addEventListener('wheel', (e) => {
+    if (!state.image) return;
+    e.preventDefault();
+    const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
+    const pt = getStageCoords(e.clientX, e.clientY);
+    applyZoomAt(zoomFactor, pt.x, pt.y);
+    renderEditorCanvas();
+  }, { passive: false });
+
+  function applyZoomAt(factor, cx, cy) {
+    const newScale = Math.min(Math.max(state.scale * factor, 0.1), 10);
+    const actualFactor = newScale / state.scale;
+    state.offsetX = cx - (cx - state.offsetX) * actualFactor;
+    state.offsetY = cy - (cy - state.offsetY) * actualFactor;
+    state.scale = newScale;
+  }
+
+  presetGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.preset-btn');
+    if (!btn) return;
+    presetGroup.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.preset = btn.dataset.preset;
+    renderEditorCanvas();
+  });
+
+  brightnessRange.addEventListener('input', (e) => {
+    state.brightness = Number(e.target.value);
+    brightnessVal.textContent = state.brightness;
+    renderEditorCanvas();
+  });
+
+  contrastRange.addEventListener('input', (e) => {
+    state.contrast = Number(e.target.value);
+    contrastVal.textContent = state.contrast;
+    renderEditorCanvas();
+  });
+
+  function applyMonochromeFilter(ctx, width, height) {
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const data = imgData.data;
+    const brightness = state.brightness;
+    const contrast = state.contrast;
+    const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+    const gray = new Float32Array(width * height);
+    for (let i = 0; i < width * height; i++) {
+      const idx = i * 4;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+
+      let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      lum = factor * (lum - 128) + 128 + brightness;
+      gray[i] = Math.min(255, Math.max(0, lum));
+    }
+
+    if (state.preset === 'dither') {
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = y * width + x;
+          const oldVal = gray[i];
+          const newVal = oldVal < 128 ? 20 : 248;
+          const err = oldVal - newVal;
+          gray[i] = newVal;
+
+          if (x + 1 < width) gray[i + 1] += err * (7 / 16);
+          if (y + 1 < height) {
+            if (x > 0) gray[i + width - 1] += err * (3 / 16);
+            gray[i + width] += err * (5 / 16);
+            if (x + 1 < width) gray[i + width + 1] += err * (1 / 16);
+          }
+        }
+      }
+      for (let i = 0; i < width * height; i++) {
+        const v = gray[i] < 128 ? 24 : 248;
+        const idx = i * 4;
+        data[idx] = v;
+        data[idx + 1] = v;
+        data[idx + 2] = v - 4;
+      }
+    } else if (state.preset === 'contrast') {
+      for (let i = 0; i < width * height; i++) {
+        const v = gray[i] < 125 ? 18 : 250;
+        const idx = i * 4;
+        data[idx] = v;
+        data[idx + 1] = v;
+        data[idx + 2] = v - 4;
+      }
+    } else if (state.preset === 'sepia') {
+      for (let i = 0; i < width * height; i++) {
+        const v = gray[i];
+        const idx = i * 4;
+        data[idx] = Math.min(255, v * 1.02 + 12);
+        data[idx + 1] = Math.min(255, v * 0.96 + 6);
+        data[idx + 2] = Math.min(255, v * 0.84);
+      }
+    } else if (state.preset === 'halftone') {
+      const step = 4;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const idx = (y * width + x) * 4;
+          const bx = Math.floor(x / step) * step + step / 2;
+          const by = Math.floor(y / step) * step + step / 2;
+          const cx = Math.min(width - 1, Math.floor(bx));
+          const cy = Math.min(height - 1, Math.floor(by));
+          const lum = gray[cy * width + cx];
+          const maxR = step * 0.65;
+          const r = ((255 - lum) / 255) * maxR;
+          const dist = Math.hypot(x - bx, y - by);
+          const v = dist < r ? 24 : 248;
+          data[idx] = v;
+          data[idx + 1] = v;
+          data[idx + 2] = v - 4;
+        }
+      }
+    } else {
+      for (let i = 0; i < width * height; i++) {
+        const v = gray[i];
+        const idx = i * 4;
+        data[idx] = v;
+        data[idx + 1] = v;
+        data[idx + 2] = Math.max(0, v - 3);
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function renderEditorCanvas() {
+    const cw = editorCanvas.width;
+    const ch = editorCanvas.height;
+    editorCtx.fillStyle = '#f4f3ef';
+    editorCtx.fillRect(0, 0, cw, ch);
+
+    if (!state.image) return;
+
+    editorCtx.drawImage(
+      state.image,
+      state.offsetX,
+      state.offsetY,
+      state.image.width * state.scale,
+      state.image.height * state.scale
+    );
+
+    applyMonochromeFilter(editorCtx, cw, ch);
+  }
+
+  function generateReceiptDataURL() {
+    const W = 720;
+    const padX = 44;
+    const contentW = W - padX * 2;
+    const paperColor = '#faf9f5';
+    const inkColor = '#1c1c1e';
+    const subInk = '#52525b';
+
+    const rawCharName = document.getElementById('charName').value.trim();
+    const charName = rawCharName || 'NAME';
+    const dcVal = dcSelect.value || 'SECRET';
+    const worldVal = worldSelect.value || 'SECRET';
+
+    const raceObj = RACES.find(r => r.id === raceSelect.value);
+    const raceEn = raceObj ? raceObj.en : '';
+
+    const storyObj = MSQ_PROGRESS.find(s => s.id === storySelect.value);
+    const storyEn = storyObj ? storyObj.en : '';
+
+    const loginVal = loginTimeSelect.value;
+    const logoutVal = logoutTimeSelect.value;
+    const playTime = `${loginVal} - ${logoutVal}`;
+
+    const vcRaw = document.getElementById('vcStatus').value;
+    const vcMap = { '〇': 'OK', '△': 'ASK', '×': 'NG' };
+    const vcEn = vcMap[vcRaw] || 'OK';
+
+    const snsId = normalizeSnsHandle(snsInput.value) || '-';
+    const comment = document.getElementById('comment').value.trim();
+
+    const activeTagsEn = PLAYSTYLE_TAGS
+      .filter(tag => state.selectedTags.has(tag.id))
+      .map(tag => tag.en);
+
+    const validJobs = state.jobs
+      .map((j, idx) => {
+        const jobObj = JOB_MAP.get(j.id);
+        let lv = String(j.level || '').trim();
+        if (lv !== '') {
+          let num = parseInt(lv, 10);
+          if (!Number.isNaN(num)) {
+            num = Math.min(100, Math.max(1, num));
+            lv = String(num);
+          }
+        }
+        return {
+          nameEn: jobObj ? jobObj.en : '',
+          level: lv,
+          isMain: idx === 0
+        };
+      })
+      .filter(j => j.nameEn !== '');
+
+    const totalJobLevel = getTotalJobLevel();
+
+    const measureCanvas = document.createElement('canvas');
+    const mCtx = measureCanvas.getContext('2d');
+
+    function wrapText(text, maxWidth, font) {
+      mCtx.font = font;
+      const lines = [];
+      const paragraphs = text.split('\n');
+      paragraphs.forEach(p => {
+        if (!p) {
+          lines.push('');
+          return;
+        }
+        let line = '';
+        for (const ch of p) {
+          const test = line + ch;
+          if (mCtx.measureText(test).width > maxWidth && line !== '') {
+            lines.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+      });
+      return lines;
+    }
+
+    const imgH = state.image ? Math.round(contentW / 2.35) : 0;
+    const commentLines = comment ? wrapText(comment, contentW, '22px "IBM Plex Mono", "DotGothic16", sans-serif') : [];
+
+    const profileRows = [
+      ['DATA CENTER', dcVal],
+      ['WORLD', worldVal],
+      ['RACE', raceEn],
+      ['STORY', storyEn],
+      ['ACTIVE TIME', playTime],
+      ['VC', vcEn],
+      ['SNS / X', snsId]
+    ];
+
+    let totalH = 48;
+    totalH += 44;
+    totalH += 28;
+    totalH += 24;
+    if (state.image) {
+      totalH += imgH + 28;
+    }
+    totalH += 46;
+    totalH += 24;
+    totalH += profileRows.length * 34 + 20;
+
+    if (validJobs.length > 0) {
+      totalH += 36;
+      totalH += validJobs.length * 34 + 14 + 34 + 20;
+    }
+
+    if (activeTagsEn.length > 0) {
+      totalH += 36;
+      totalH += activeTagsEn.length * 32 + 20;
+    }
+
+    totalH += 36;
+    const commentBlockH = commentLines.length > 0 ? commentLines.length * 32 + 12 : 44;
+    totalH += commentBlockH + 20;
+
+    totalH += 166;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = totalH;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = paperColor;
+    ctx.fillRect(0, 0, W, totalH);
+
+    const toothW = 16;
+    const toothH = 10;
+    ctx.fillStyle = '#27272a';
+    for (let x = 0; x < W; x += toothW) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + toothW / 2, toothH);
+      ctx.lineTo(x + toothW, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x, totalH);
+      ctx.lineTo(x + toothW / 2, totalH - toothH);
+      ctx.lineTo(x + toothW, totalH);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.018)';
+    for (let i = 0; i < 1800; i++) {
+      ctx.fillRect(Math.random() * W, Math.random() * totalH, 2, 2);
+    }
+
+    let y = 46;
+    ctx.fillStyle = inkColor;
+    ctx.textBaseline = 'top';
+
+    function drawDashedLine(posY) {
+      ctx.save();
+      ctx.strokeStyle = inkColor;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(padX, posY);
+      ctx.lineTo(W - padX, posY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSolidLine(posY, weight = 2) {
+      ctx.save();
+      ctx.strokeStyle = inkColor;
+      ctx.lineWidth = weight;
+      ctx.beginPath();
+      ctx.moveTo(padX, posY);
+      ctx.lineTo(W - padX, posY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(HEADER_TITLE, W / 2, y);
+    y += 42;
+
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    ctx.font = '20px "IBM Plex Mono", monospace';
+    ctx.fillStyle = subInk;
+    ctx.fillText(`${dateStr}   #v_receipt`, W / 2, y);
+    y += 32;
+
+    drawDashedLine(y);
+    y += 20;
+
+    if (state.image) {
+      ctx.drawImage(editorCanvas, padX, y, contentW, imgH);
+      ctx.strokeStyle = inkColor;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(padX, y, contentW, imgH);
+      y += imgH + 24;
+    }
+
+    ctx.fillStyle = inkColor;
+    ctx.textAlign = 'left';
+    ctx.font = '700 34px "IBM Plex Mono", "DotGothic16", sans-serif';
+    ctx.fillText(charName, padX, y);
+    y += 44;
+
+    drawSolidLine(y, 3);
+    y += 18;
+
+    ctx.fillStyle = inkColor;
+    profileRows.forEach(([label, val]) => {
+      ctx.font = '600 24px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, padX, y);
+
+      ctx.font = '600 24px "IBM Plex Mono", "DotGothic16", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(val, W - padX, y);
+      y += 34;
+    });
+
+    y += 6;
+    drawDashedLine(y);
+    y += 18;
+
+    if (validJobs.length > 0) {
+      ctx.textAlign = 'left';
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillText('JOBS / CLASSES', padX, y);
+      y += 34;
+
+      validJobs.forEach(job => {
+        const displayJob = job.isMain ? `${job.nameEn} (MAIN)` : job.nameEn;
+        const displayLv = job.level ? `Lv.${job.level}` : '';
+
+        ctx.font = '600 24px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(displayJob, padX + 8, y);
+
+        ctx.font = '600 24px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(displayLv, W - padX, y);
+        y += 34;
+      });
+
+      y += 4;
+      drawDashedLine(y);
+      y += 10;
+
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('TOTAL', padX + 8, y);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(`Lv.${totalJobLevel}`, W - padX, y);
+      y += 34;
+
+      y += 6;
+      drawDashedLine(y);
+      y += 18;
+    }
+
+    if (activeTagsEn.length > 0) {
+      ctx.textAlign = 'left';
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillText('PLAYSTYLE', padX, y);
+      y += 32;
+
+      ctx.font = '600 24px "IBM Plex Mono", monospace';
+      activeTagsEn.forEach(tag => {
+        ctx.fillText(tag, padX + 8, y);
+        y += 32;
+      });
+
+      y += 8;
+      drawDashedLine(y);
+      y += 18;
+    }
+
+    ctx.textAlign = 'left';
+    ctx.font = '700 24px "IBM Plex Mono", monospace';
+    ctx.fillStyle = inkColor;
+    ctx.fillText('NOTE', padX, y);
+    y += 32;
+
+    if (commentLines.length > 0) {
+      ctx.font = '22px "IBM Plex Mono", "DotGothic16", sans-serif';
+      let textY = y;
+      commentLines.forEach(line => {
+        ctx.fillText(line, padX + 8, textY);
+        textY += 32;
+      });
+    }
+
+    y += commentBlockH + 8;
+    drawDashedLine(y);
+    y += 22;
+
+    // バーコード上のフレーズ
+    ctx.font = '600 20px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = subInk;
+    ctx.fillText('Wander not alone', W / 2, y);
+    y += 34;
+
+    const barcodeW = 360;
+    const barcodeH = 48;
+    const startX = (W - barcodeW) / 2;
+    let bx = startX;
+    let seed = 42;
+    while (bx < startX + barcodeW) {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      const barW = (seed % 4) + 1;
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      const gapW = (seed % 4) + 2;
+      if (bx + barW <= startX + barcodeW) {
+        ctx.fillStyle = inkColor;
+        ctx.fillRect(bx, y, barW, barcodeH);
+      }
+      bx += barW + gapW;
+    }
+
+    y += barcodeH + 12;
+    ctx.font = '18px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = subInk;
+    ctx.fillText('©SQUARE ENIX', W / 2, y);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  openPreviewBtn.addEventListener('click', () => {
+    const dataUrl = generateReceiptDataURL();
+    previewImage.src = dataUrl;
+    previewModal.classList.add('open');
+  });
+
+  closePreviewBtn.addEventListener('click', () => {
+    previewModal.classList.remove('open');
+  });
+
+  previewModal.addEventListener('click', (e) => {
+    if (e.target === previewModal) {
+      previewModal.classList.remove('open');
+    }
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    const link = document.createElement('a');
+    const charName = (document.getElementById('charName').value.trim() || 'ff14_card').replace(/\s+/g, '_');
+    link.download = `v_receipt.png`;
+    link.href = previewImage.src;
+    link.click();
+  });
+
+  initTheme();
+  initDcWorldSelects();
+  initRaceSelect();
+  initStorySelect();
+  initTimeSelects();
+  applyLanguage();
+  renderEditorCanvas();
+})();
+</script>
+</body>
+</html>
