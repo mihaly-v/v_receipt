@@ -678,7 +678,7 @@
   </div>
   <div class="modal-actions">
     <button type="button" class="btn" id="closePreviewBtn">閉じる</button>
-    <button type="button" class="btn btn-primary" id="downloadBtn">PNG保存</button>
+    <button type="button" class="btn btn-primary" id="downloadBtn">保存</button>
   </div>
 </div>
 
@@ -838,7 +838,7 @@
       commentPlaceholder: 'コメントを入力',
       preview: 'プレビュー',
       close: '閉じる',
-      download: 'PNG保存'
+      download: '保存'
     },
     en: {
       uploadPlaceholder: 'Select Image (Drag to move / Pinch or Wheel to zoom)',
@@ -865,7 +865,7 @@
       commentPlaceholder: 'Enter comment',
       preview: 'Preview',
       close: 'Close',
-      download: 'Save PNG'
+      download: 'Save'
     }
   };
 
@@ -1608,8 +1608,9 @@
     ];
 
     let totalH = 48;
-    totalH += 44;
-    totalH += 28;
+    totalH += 44; // HEADER_TITLE
+    totalH += 30; // #v_receipt
+    totalH += 28; // dateStr
     totalH += 24;
     if (state.image) {
       totalH += imgH + 28;
@@ -1698,11 +1699,16 @@
     ctx.fillText(HEADER_TITLE, W / 2, y);
     y += 42;
 
+    ctx.font = '600 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = inkColor;
+    ctx.fillText('#v_receipt', W / 2, y);
+    y += 30;
+
     const now = new Date();
     const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     ctx.font = '20px "IBM Plex Mono", monospace';
     ctx.fillStyle = subInk;
-    ctx.fillText(`${dateStr}   #v_receipt`, W / 2, y);
+    ctx.fillText(dateStr, W / 2, y);
     y += 32;
 
     drawDashedLine(y);
@@ -1817,7 +1823,7 @@
     // バーコード上のフレーズ
     ctx.font = '600 20px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillStyle = subInk;
+    ctx.fillStyle = inkColor;
     ctx.fillText('Wander not alone', W / 2, y);
     y += 34;
 
@@ -1841,7 +1847,7 @@
     y += barcodeH + 12;
     ctx.font = '18px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillStyle = subInk;
+    ctx.fillStyle = inkColor;
     ctx.fillText('©SQUARE ENIX', W / 2, y);
 
     return canvas.toDataURL('image/png');
